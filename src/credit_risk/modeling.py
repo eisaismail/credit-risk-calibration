@@ -118,6 +118,8 @@ def calibrate_probabilities(
 
 def expected_calibration_error(y_true, probabilities, n_bins: int = 10) -> float:
     """Weighted absolute gap between mean predicted probability and observed event rate."""
+    if isinstance(n_bins, bool) or not isinstance(n_bins, int) or n_bins < 1:
+        raise ValueError("n_bins must be a positive whole number.")
     y = np.asarray(y_true, dtype=int)
     p = np.asarray(probabilities, dtype=float)
     if len(y) != len(p) or len(y) == 0:
@@ -136,8 +138,14 @@ def expected_calibration_error(y_true, probabilities, n_bins: int = 10) -> float
 
 
 def evaluate_probabilities(y_true, probabilities, threshold: float = 0.5) -> dict[str, float]:
+    if not np.isfinite(threshold) or not 0 <= threshold <= 1:
+        raise ValueError("threshold must be finite and within [0, 1].")
     y = np.asarray(y_true, dtype=int)
     p = np.asarray(probabilities, dtype=float)
+    if len(y) != len(p) or len(y) == 0:
+        raise ValueError("y_true and probabilities must be non-empty and equal length.")
+    if not np.isfinite(p).all() or ((p < 0) | (p > 1)).any():
+        raise ValueError("Probabilities must be finite and within [0, 1].")
     pred = (p >= threshold).astype(int)
     return {
         "ROC_AUC": float(roc_auc_score(y, p)),
