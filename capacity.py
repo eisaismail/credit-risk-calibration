@@ -6,6 +6,15 @@ import pandas as pd
 
 
 def compare(folder, repeats=1000):
+    membership = pd.read_csv(folder / "split_membership.csv").set_index(
+        "source_row_id", verify_integrity=True
+    ).sort_index()
+    if membership.index.hasnans or not membership.partition.isin(
+        ["train", "calibration", "test"]
+    ).all():
+        raise ValueError("Invalid split membership")
+    test_ids = membership.index[membership.partition == "test"]
+
     frames = []
     for model in ("logistic_regression", "gradient_boosting"):
         frame = pd.read_csv(folder / f"{model}_test_probabilities.csv").set_index(
@@ -14,6 +23,8 @@ def compare(folder, repeats=1000):
         p = frame.probability_calibrated
         if frame.index.hasnans or not p.between(0, 1).all() or not frame.y_true.isin([0, 1]).all():
             raise ValueError("Invalid input")
+        if not frame.index.equals(test_ids):
+            raise ValueError(f"{model} predictions must match all held-out test rows")
         frames.append(frame)
     a, b = frames
     if not a.y_true.equals(b.y_true) or len(a) < 20:
