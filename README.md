@@ -1,8 +1,8 @@
 # Credit Default Prediction and Calibration
 
-This project predicts whether a credit card client will default the following month. It compares three models and checks how accurate their predicted probabilities are. It also explains which recorded features influenced the gradient boosting model.
+How much does model choice matter if a team can review only 600 of 6,000 accounts? Gradient boosting picked up 427 recorded defaults. Logistic regression picked up 419. The paired bootstrap interval for that difference includes zero.
 
-The results come from 30,000 real historical customer records. No customer records were generated for the experiment. Everything runs locally without a paid AI service or an API key.
+[Review budgets and uncertainty](CAPACITY.md) covers the ranking experiment. The calibration analysis below asks a separate question. When a model estimates a 20% chance of default, how often does default actually occur?
 
 ## The data
 
