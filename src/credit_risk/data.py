@@ -1,4 +1,4 @@
-"""Download and validate a public, real-world credit-default dataset."""
+"""Load UCI credit card defaults from Taiwan."""
 from __future__ import annotations
 
 from pathlib import Path
@@ -8,7 +8,6 @@ import pandas as pd
 
 # UCI Machine Learning Repository: Default of Credit Card Clients (Taiwan).
 # Official dataset page: https://archive.ics.uci.edu/dataset/350/default+of+credit+card+clients
-# The raw XLS file is hosted by UCI. This is observed historical data, not generated data.
 DATA_URL = "https://archive.ics.uci.edu/static/public/350/default+of+credit+card+clients.zip"
 TARGET_CANDIDATES = {"default payment next month", "default.payment.next.month"}
 
@@ -60,12 +59,11 @@ def download_dataset(
 
 
 def validate_and_clean(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.Series]:
-    """Minimal, transparent cleaning; preserves unknown categories and avoids target leakage."""
+    """Separate the target and mark infinite feature values as missing."""
     if "default" not in df:
         raise ValueError("Expected a 'default' target column.")
     y = df["default"].astype(int).copy()
     X = df.drop(columns=["default"]).copy()
-    # Remove duplicate records only if exact feature rows are duplicated; report them upstream.
-    # Keep rows by default to avoid silent changes to the original sample.
+    # Different clients can have identical feature values.
     X = X.replace([float("inf"), float("-inf")], pd.NA)
     return X, y
